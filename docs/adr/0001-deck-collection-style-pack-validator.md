@@ -1,0 +1,3 @@
+# Deck Collection, Style Packs, and Validators
+
+AIFlowPPT uses a named deck collection under `decks/{deck-slug}/`, reusable project-owned style packs under `styles/{style-id}/`, starter templates at `styles/{style-id}/index.html`, and explicit validators selected from each deck's `NOTES.md`. We chose this over a single root `ppt/` output or live upstream-skill mirroring because presentations will be created across multiple topics and future agents need stable handoff documents, reusable style instructions, previewable starter HTML, and automated checks without guessing which template or validation rules apply.
