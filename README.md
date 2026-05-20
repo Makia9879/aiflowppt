@@ -1,5 +1,7 @@
 # AIFlowPPT
 
+[中文说明](./README.zh-CN.md)
+
 AIFlowPPT is a workspace pattern for making agent-authored web PPT decks.
 
 It gives humans a simple way to direct an agent:
@@ -13,13 +15,68 @@ It gives humans a simple way to direct an agent:
 
 The output is plain HTML, so each deck can be opened directly in a browser.
 
-## Project Layout
+## 1. Prerequisites
+
+Required:
+
+- macOS or Linux shell environment
+- Bash
+- Node.js, used by the built-in validators
+- Google Chrome, used by `scripts/open-deck.sh` for local preview
+- An agent that can read/edit files and run shell commands
+
+Optional:
+
+- `guizang-ppt-skill`, only needed if you want upstream Guizang Swiss layout references or stricter upstream validation.
+- Playwright or Chrome DevTools automation, only if your agent uses browser automation for screenshots. AIFlowPPT itself does not download Playwright browsers.
+
+Local Chrome preview uses:
+
+```text
+chrome-data/
+```
+
+This directory is ignored by Git.
+
+## 2. About Guizang PPT Skill
+
+This project includes a `guizang-swiss` Style Pack derived from `guizang-ppt-skill`, a web PPT skill created and maintained by Guizang.
+
+The upstream canonical project is:
+
+```text
+https://github.com/op7418/guizang-ppt-skill
+```
+
+The AIFlowPPT `guizang-swiss` Style Pack is a project-local copy, not a live mirror of the upstream skill.
+
+Included locally:
+
+- `styles/guizang-swiss/index.html`: previewable starter template
+- `styles/guizang-swiss/examples/reference.html`: copied reference snapshot
+- `styles/guizang-swiss/STYLE.md`: style rules
+- `styles/guizang-swiss/VALIDATOR.md`: validator expectations
+- `styles/guizang-swiss/PROMPT.md`: agent instructions
+- `scripts/validators/guizang-swiss.mjs`: lightweight local validator
+
+If you have the upstream skill available, set:
+
+```bash
+export GUIZANG_PPT_SKILL_ROOT=/path/to/guizang-ppt-skill
+```
+
+Then `scripts/validate-deck.sh` can use the upstream Swiss validator through the wrapper. If this variable is not set, AIFlowPPT uses its local validator.
+
+You do not need the upstream skill to create, preview, or validate decks with the bundled `guizang-swiss` Style Pack.
+
+## 3. Project Layout
 
 ```text
 .
 ├── AGENTS.md
 ├── CONTEXT.md
 ├── README.md
+├── README.zh-CN.md
 ├── LICENSE
 ├── decks/
 │   └── {deck-slug}/
@@ -43,7 +100,7 @@ The output is plain HTML, so each deck can be opened directly in a browser.
     └── aiflowppt-workflow/
 ```
 
-## Core Ideas
+## 4. Core Ideas
 
 **Deck**: a single presentation under `decks/{deck-slug}/`.
 
@@ -62,61 +119,7 @@ index.html
 
 **Validator**: a script selected by the deck's `NOTES.md`, used by `scripts/validate-deck.sh`.
 
-## Quick Start
-
-## Prerequisites
-
-Required:
-
-- macOS or Linux shell environment
-- Bash
-- Node.js, used by the built-in validators
-- Google Chrome, used by `scripts/open-deck.sh` for local preview
-- An agent that can read/edit files and run shell commands
-
-Optional:
-
-- `guizang-ppt-skill`, only needed if you want the upstream strict Guizang Swiss validator and upstream layout references.
-- Playwright or Chrome DevTools automation, only if your agent uses browser automation for screenshots. AIFlowPPT itself does not download Playwright browsers.
-
-For local preview, Chrome data is stored under:
-
-```text
-chrome-data/
-```
-
-This directory is ignored by Git.
-
-## About Guizang PPT Skill
-
-This project includes a `guizang-swiss` Style Pack derived from `guizang-ppt-skill`, a web PPT skill created and maintained by Guizang. The project-local Style Pack is a copy adapted for AIFlowPPT, not a live mirror of the upstream skill.
-
-What is included locally:
-
-- `styles/guizang-swiss/index.html`: previewable starter template
-- `styles/guizang-swiss/examples/reference.html`: copied reference snapshot
-- `styles/guizang-swiss/STYLE.md`: style rules
-- `styles/guizang-swiss/VALIDATOR.md`: validator expectations
-- `styles/guizang-swiss/PROMPT.md`: agent instructions
-- `scripts/validators/guizang-swiss.mjs`: lightweight local validator
-
-If you have the upstream skill available, set:
-
-```bash
-export GUIZANG_PPT_SKILL_ROOT=/path/to/guizang-ppt-skill
-```
-
-Then `scripts/validate-deck.sh` will use the upstream Swiss validator through the wrapper. If this variable is not set, AIFlowPPT uses its local validator.
-
-The upstream canonical project is referenced by the skill as:
-
-```text
-https://github.com/op7418/guizang-ppt-skill
-```
-
-You do not need the upstream skill to create, preview, or basic-validate decks with the bundled `guizang-swiss` Style Pack.
-
-## Quick Start
+## 5. Quick Start
 
 Create a new deck:
 
@@ -146,7 +149,7 @@ Validate it:
 scripts/validate-deck.sh product-workflow-overview
 ```
 
-## Directing An Agent
+## 6. Directing An Agent To Write A Deck
 
 A good agent request should name the deck, the audience, the style, and the source material.
 
@@ -176,7 +179,37 @@ Tighten slides 3-5, keep the same style-id and validator,
 then run validation and update NOTES.md with what changed.
 ```
 
-For a new custom style:
+## 7. Creating Your Own Style Pack
+
+A Style Pack is how AIFlowPPT teaches agents a reusable presentation style.
+
+Create a folder:
+
+```text
+styles/{style-id}/
+├── STYLE.md
+├── VALIDATOR.md
+├── PROMPT.md
+├── index.html
+└── examples/
+    └── reference.html
+```
+
+Use a lowercase kebab-case `style-id`, for example:
+
+- `evidence-wall`
+- `product-demo-dark`
+- `quarterly-review`
+
+Each file has a clear role:
+
+- `STYLE.md`: describes the visual system, layout rules, image rules, motion rules, and banned patterns.
+- `VALIDATOR.md`: describes what can be checked automatically and what still needs manual visual review.
+- `PROMPT.md`: tells agents how to generate a deck in this style.
+- `index.html`: the previewable starter skeleton copied into every new deck using this style.
+- `examples/reference.html`: an optional copied snapshot of a complete reference deck.
+
+If you already have a reference PPT, ask an agent:
 
 ```text
 Use the aiflowppt workflow.
@@ -188,7 +221,28 @@ Use skills/aiflowppt-workflow/references/style-pack-authoring.md.
 Then create a sample deck with scripts/new-deck.sh sample-evidence evidence-wall.
 ```
 
-## Deck Notes Contract
+If you do not have a reference PPT, ask the agent to design the Style Pack first:
+
+```text
+Use the aiflowppt workflow.
+
+Create a new Style Pack named product-demo-dark.
+It should be suitable for product walkthrough decks with screenshots and concise feature explanations.
+Create STYLE.md, VALIDATOR.md, PROMPT.md, and a one-page previewable index.html starter.
+Use validator: basic until a dedicated validator is worthwhile.
+```
+
+A Style Pack is not usable until `styles/{style-id}/index.html` exists.
+
+To verify a Style Pack:
+
+```bash
+scripts/new-deck.sh tmp-style-check {style-id}
+scripts/validate-deck.sh tmp-style-check
+rm -rf decks/tmp-style-check
+```
+
+## 8. Deck Notes Contract
 
 Every deck must include:
 
@@ -208,7 +262,7 @@ If a custom style does not have a dedicated validator yet, use:
 - validator: basic
 ```
 
-## Browser Preview
+## 9. Browser Preview
 
 `scripts/open-deck.sh` uses the user's local Google Chrome and a local project profile:
 
@@ -224,27 +278,7 @@ Default DevTools port is `9222`. Use another port if needed:
 CHROME_DEBUG_PORT=9223 scripts/open-deck.sh product-workflow-overview
 ```
 
-## Guizang Swiss Style
-
-This repository includes one starter Style Pack:
-
-```text
-styles/guizang-swiss/
-```
-
-It is derived from `guizang-ppt-skill` and provides a Swiss-style starter template plus documentation for agents.
-
-The Swiss validator works out of the box with this repository's local checks.
-
-For stricter upstream checks, set:
-
-```bash
-export GUIZANG_PPT_SKILL_ROOT=/path/to/guizang-ppt-skill
-```
-
-If you do not have that skill available, `scripts/validate-deck.sh` still uses the local Guizang Swiss validator.
-
-## Scripts
+## 10. Scripts
 
 Create a deck:
 
@@ -264,7 +298,7 @@ Open a deck:
 scripts/open-deck.sh <deck-slug>
 ```
 
-## What To Commit
+## 11. What To Commit
 
 Commit:
 
@@ -282,6 +316,6 @@ Do not commit:
 - `screenshots/`
 - local logs
 
-## License
+## 12. License
 
 MIT
